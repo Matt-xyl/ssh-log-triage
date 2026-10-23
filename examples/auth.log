@@ -1,0 +1,10 @@
+2026-10-01T08:00:00Z lab-server sshd[100]: Accepted publickey for analyst from 192.0.2.10 port 45000 ssh2: ED25519 SHA256:synthetic
+2026-10-01T08:01:00Z lab-server sshd[101]: Failed password for invalid user admin from 203.0.113.20 port 45001 ssh2
+2026-10-01T08:01:30Z lab-server sshd[102]: Failed password for invalid user admin from 203.0.113.20 port 45002 ssh2
+2026-10-01T08:02:00Z lab-server sshd[103]: Failed password for invalid user admin from 203.0.113.20 port 45003 ssh2
+2026-10-01T08:02:30Z lab-server sshd[104]: Failed password for invalid user admin from 203.0.113.20 port 45004 ssh2
+2026-10-01T08:03:00Z lab-server sshd[105]: Failed password for invalid user admin from 203.0.113.20 port 45005 ssh2
+2026-10-01T08:03:10Z lab-server sshd[106]: Accepted password for admin from 203.0.113.20 port 45006 ssh2
+2026-10-01T09:00:00Z lab-server sshd[107]: Failed password for operator from 2001:db8::5 port 45007 ssh2
+2026-10-01T09:06:00Z lab-server sshd[108]: Failed password for operator from 2001:db8::5 port 45008 ssh2
+2026-10-01T09:07:00Z lab-server sshd[109]: Connection closed by authenticating user operator 2001:db8::5 port 45008
