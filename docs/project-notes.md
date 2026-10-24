@@ -1,15 +1,15 @@
 # Project notes
 
-The main question is whether a short log export contains a login sequence worth investigating. Keeping that question small makes it possible to check the result by reading the same lines that produced the alert. The threshold is adjustable because five failures can mean different things on different systems; the default is a starting point for the example.
+The question here is pretty small: does this log have a login sequence worth looking into? Keeping it small means you can check the result yourself by reading the lines behind the alert. Five failures can mean different things on different systems, so you can change the threshold. The default just gives the example somewhere to start.
 
-Grouping includes the host because the same username and source address can appear on several machines. Time is converted to UTC before comparison. Traditional syslog needs explicit date context because guessing a year from the computer's current date can place old events in the wrong year. Sorting helps when an export arrives out of order, although it cannot fix inaccurate clocks.
+The host is part of each group because the same username and source address can show up on several machines. Times are converted to UTC before they're compared. Traditional syslog needs a year and timezone supplied separately, since guessing from today's date could put an old event in the wrong year. Sorting helps if the export is out of order, but it won't fix a host with the wrong clock.
 
-The JSON report contains line numbers rather than raw log lines. This reduces how much log content gets copied into a report, while the source file remains necessary for investigation. Rejected authentication messages return exit code 2 because an incomplete parse should be visible even when the tool can still produce a report.
+The JSON report points to line numbers instead of copying whole log lines. That keeps some log content out of the report, though you'll still need the source file to investigate it. If an authentication message gets rejected during parsing, the tool returns exit code 2. It can still produce a report, but you should know that part of the input wasn't read successfully.
 
-## Possible next work
+## Things to try next
 
-- Add a separate rule for one address trying several usernames. Give that rule its own tests and false-positive discussion.
-- Add a Windows event parser that reads exported events and keeps the same evidence trail.
-- Compare findings with a SIEM lab using the same synthetic sequence, then explain differences in parsing and thresholds.
+- Add a rule for one address trying several usernames, with its own tests and notes on false positives.
+- Try a parser for exported Windows events that still points back to the evidence.
+- Run the same made-up sequence through a SIEM lab and compare the results, including how parsing and thresholds affect them.
 
-Before extending the project, try changing the sample so that one attempt falls just outside the window. Explain why the result changes. Being able to explain that boundary is part of understanding the detector.
+Before adding more, try moving one attempt in the sample just outside the time window. Check what changes and whether you can explain why. It's a small change, but it's a useful way to see how the detector works.
