@@ -1,4 +1,8 @@
-# SSH Log Triage
+# A redacted SSH evidence timeline
+
+[Open the timeline guide and local sample report.](TIMELINE.md) The two fixture alerts retain their original evidence lines but share no raw hostname, account, source address, or absolute timestamp.
+
+## Original SSH Log Triage
 
 A small Python tool for checking SSH login logs. It flags repeated failed logins and cases where someone gets in after those failures. Each alert points back to the original line numbers, so you can open the log and check what happened yourself.
 

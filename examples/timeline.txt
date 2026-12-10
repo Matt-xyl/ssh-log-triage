@@ -1,0 +1,10 @@
+SSH evidence timeline
+2 alerts from 9 parsed events. Ignored lines: 1. Rejected authentication lines: 0.
+Elapsed time starts at the earliest evidence used by any alert, not at the beginning of the file.
+1. Failure threshold reached: +00:00:00 to +00:02:00
+Host 1 / Source 1 / Account 1
+Source lines: 2, 3, 4, 5, 6
+2. Accepted login after failures: +00:00:00 to +00:02:10
+Host 1 / Source 1 / Account 1
+Source lines: 2, 3, 4, 5, 6, 7
+Sequences are leads, not proof of compromise. Groups, relative times and evidence line numbers can still identify activity to someone who has the source.
