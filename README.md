@@ -1,8 +1,8 @@
 # SSH Log Triage
 
-A small Python tool for checking SSH login logs. It flags repeated failed logins and cases where someone gets in after those failures. Each alert points back to the original line numbers, so you can open the log and check what happened yourself.
+SSH Log Triage reads a local login log. It flags repeated failures and a successful login that follows a run of failures. Each alert includes the original line numbers so you can check the sequence against the file.
 
-The idea is pretty simple. One failed login doesn't tell us much, since someone could've just mistyped their password. A bunch of failures close together is worth a look, especially if a successful login comes right after. That could still be the actual account owner getting their password right, though. The report gives you the sequence so you can look into it.
+Someone who mistypes a password several times and then gets it right can produce the same sequence. The report can tell you where to look; you still need to check whether the successful login was expected.
 
 ## Branches & Major Variants
 
@@ -12,13 +12,13 @@ The idea is pretty simple. One failed login doesn't tell us much, since someone 
 | [Redacted timeline](https://github.com/Matt-xyl/ssh-log-triage/tree/variant/redacted-timeline) | The two fixture alerts keep evidence lines 2–6 and 2–7 while hiding raw identities and absolute times in an offline HTML or text report. |
 
 
-## Start with evidence, not identities
+## Read an alert
 
-In the synthetic fixture, lines 2–6 contain the five failures that trigger the first alert. Line 7 is an accepted login in the same group and window. That supports a sequence, not a conclusion about who logged in. Run `python evidence_digest.py examples/auth.log` for just the rule, count, and source-line references, without copying account names, hostnames, addresses, or timestamps. Counts and line references can still be identifying to someone who has the source log; review before sharing. A nonzero rejected count means some authentication evidence was not usable.
+In the synthetic fixture, lines 2–6 contain the five failed attempts behind the first alert. Line 7 records a successful login in the same group and time window. Nothing in those lines identifies who used the account. Run `python evidence_digest.py examples/auth.log` to show the rule, count and line references without copying account names, hostnames, addresses or timestamps. Someone with the source log can still identify a sequence from its counts and line references. Check the digest before sharing it. A nonzero rejected count means the parser could not use some authentication evidence.
 
 ## Try it
 
-You'll need Python 3.11 or later. There aren't any extra packages to install. If you're on Windows, you can use `py -3.11` wherever the examples say `python`.
+Use Python 3.11 or later; there are no extra packages to install. On Windows, substitute `py -3.11` for `python` in the examples.
 
 ```sh
 git clone https://github.com/Matt-xyl/ssh-log-triage.git
@@ -26,7 +26,7 @@ cd ssh-log-triage
 python ssh_triage.py examples/auth.log
 ```
 
-The example log is made up for this project. The usernames and addresses are just examples; none of it came from real login activity.
+The example log is fictional, including the usernames and addresses.
 
 ```text
 SSH log triage
@@ -50,20 +50,20 @@ python ssh_triage.py examples/auth.log --threshold 3 --window 120
 python ssh_triage.py examples/traditional.log --year 2026 --utc-offset +00:00
 ```
 
-The tool won't overwrite an existing output file, which also keeps you from accidentally replacing a log with a report. Git ignores `reports/` and local `*.log` files; only the two made-up example logs are included. Reports still contain account names, hostnames and addresses, so have a look through them before sharing.
+The tool refuses to overwrite an output file, so a report cannot replace your source log. Git ignores `reports/` and local `*.log` files except for the two fictional examples. Check reports for account names, hostnames and addresses before you share them.
 
 ## What the rules count
 
-Both rules group events by **host, source IP and username**. By default, it takes five failures within 300 seconds to trigger an alert, and that includes attempts exactly 300 seconds apart. IPv6 addresses are put into a consistent form before grouping. Events are sorted by their UTC timestamp, but the evidence still uses the original file line numbers. If timestamps are equal, file order decides which comes first.
+Both rules group events by host, source IP and username. By default, five failures within 300 seconds trigger an alert, including attempts exactly 300 seconds apart. The parser normalizes IPv6 addresses and sorts events by UTC timestamp, preserving file order for ties. Evidence references always point to the original file.
 
 | Rule | Trigger | How to read it |
 | --- | --- | --- |
 | `repeated_failures` | The group reaches the failure threshold | Possible password guessing; check the account and context |
 | `success_after_failures` | A successful login follows at least the threshold number of recent failures in the same group | Check whether the successful login was expected |
 
-You get one repeated-failure alert while a group stays at or above the threshold. It can alert again if the count drops below the threshold and builds back up. Any successful login resets that group's failure history, even if there weren't enough failures to trigger an alert. For the success rule, the same window is counted backwards from the successful login.
+A group triggers one repeated-failure alert each time its count crosses the threshold. To trigger another, the count must first drop below it. A successful login resets the group’s failure history even if the count never reached the threshold. The success rule counts back from that login over the same window.
 
-The priority labels suggest what to look at first. They aren't a measure of how likely an account is to be compromised. Also, a failure for an invalid user followed by a success needs a bit of care: the account could've been created between those events.
+Priority indicates which alert to review first. It does not estimate the chance of compromise. If a success follows a failure for an invalid user, check whether someone created the account in between.
 
 ## Input and exit codes
 
@@ -82,7 +82,7 @@ ISO timestamps need `Z` or a UTC offset. Traditional syslog doesn't include a ye
 | `1` | Alerts exist and `--fail-on-alerts` was supplied |
 | `2` | Read/write error, invalid settings, or rejected SSH authentication lines |
 
-Unrelated lines count as ignored. If a line has a recognized SSH header and starts with `Failed` or `Accepted`, but the rest doesn't match a supported message, it counts as rejected. The JSON report lists those line numbers and the reasons. Check both counts, since zero alerts doesn't tell you much if no events were parsed in the first place. Formats without the supported header are ignored too, including raw Windows event exports and raw `journalctl -o json` output.
+The parser ignores unrelated lines. If it recognizes the SSH header and the opening `Failed` or `Accepted` but cannot parse the rest, it records a rejected line and its reason in the JSON report. Check both counts when you see zero alerts: the file may have had no usable events. Raw Windows event exports and raw `journalctl -o json` output lack the supported header and count as ignored.
 
 ## Check the project
 
@@ -92,17 +92,17 @@ python -m unittest discover -s tests -v
 
 Tests cover window boundaries, sorting, separate hosts/accounts/addresses, IPv6, timestamp assumptions, malformed input, alert reset behavior and output-file protection. GitHub Actions runs the suite on Windows and Linux with Python 3.11 and 3.13.
 
-The [sample walkthrough](docs/investigation.md) goes through the alert and the lines behind it. There are also some [project notes](docs/project-notes.md) about the choices here and what could come next.
+The [sample walkthrough](docs/investigation.md) follows an alert back to the log. The [project notes](docs/project-notes.md) explain the design choices and possible extensions.
 
 ## Limits
 
-This is a small offline learning project. It reads a local file and doesn't make network requests or change accounts. Parsed events are loaded into memory for sorting, so stick to small exports rather than a huge central log archive. It also assumes the timestamps and host labels in your log are trustworthy. The tool can't verify that for you.
+The tool reads a local file without making network requests or changing accounts. The default parser sorts events in memory, so use it for small exports. The report relies on the timestamps and host labels in the log and cannot verify either.
 
-These rules will miss distributed guessing, attempts spread across usernames, and attempts below your threshold. Duplicate records count as separate attempts because this format doesn't give us a reliable event ID. NAT can put unrelated users behind the same address, too. Password and public-key failures share a counter, so a client trying several keys can trigger an alert even when nothing suspicious is happening. A full SIEM would need more context, checks on incoming logs and broader coverage.
+Distributed guessing, attempts spread across usernames, and counts below the threshold can go undetected. With no reliable event ID in this format, duplicate records count as separate attempts. NAT can put unrelated users behind one address. Password and public-key failures share a counter, so an ordinary client trying several keys can trigger an alert. A full SIEM would also need to validate incoming logs, collect more context and cover other events.
 
-## Why this is useful to practise
+## Investigation references
 
-[CISA recommends logging and monitoring to identify suspicious access](https://www.cisa.gov/audiences/small-and-medium-businesses/secure-your-business/use-logging-on-business-systems). This project takes a small part of that work and gives you something you can run, check and change. You can see the rule and the log lines behind each alert, including the assumptions that could make it wrong.
+[CISA recommends logging and monitoring to identify suspicious access](https://www.cisa.gov/audiences/small-and-medium-businesses/secure-your-business/use-logging-on-business-systems). Use the fixture to practice checking a rule against the underlying lines and deciding when its assumptions hold.
 
 Repeated login failures relate to [MITRE ATT&CK T1110.001: Password Guessing](https://attack.mitre.org/techniques/T1110/001/). A success after those failures gives you something to investigate for possible [T1078: Valid Accounts](https://attack.mitre.org/techniques/T1078/). An alert on its own doesn't establish either technique.
 
