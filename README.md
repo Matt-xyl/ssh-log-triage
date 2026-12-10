@@ -1,4 +1,8 @@
-# SSH Log Triage
+# SSH evidence with external ordering
+
+[Run the disk-backed analyzer and inspect the benchmark, equivalence checks, and storage limits.](EXTERNAL-STREAM.md) On the generated one-million-line input, the 48 MB JSON report was larger than the measured 24 MB peak process working set.
+
+## Original in-memory analyzer
 
 A small Python tool for checking SSH login logs. It flags repeated failed logins and cases where someone gets in after those failures. Each alert points back to the original line numbers, so you can open the log and check what happened yourself.
 
