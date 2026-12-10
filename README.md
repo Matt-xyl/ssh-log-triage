@@ -4,6 +4,10 @@ A small Python tool for checking SSH login logs. It flags repeated failed logins
 
 The idea is pretty simple. One failed login doesn't tell us much, since someone could've just mistyped their password. A bunch of failures close together is worth a look, especially if a successful login comes right after. That could still be the actual account owner getting their password right, though. The report gives you the sequence so you can look into it.
 
+## Start with evidence, not identities
+
+In the synthetic fixture, lines 2–6 contain the five failures that trigger the first alert. Line 7 is an accepted login in the same group and window. That supports a sequence, not a conclusion about who logged in. Run `python evidence_digest.py examples/auth.log` for just the rule, count, and source-line references, without copying account names, hostnames, addresses, or timestamps. Counts and line references can still be identifying to someone who has the source log; review before sharing. A nonzero rejected count means some authentication evidence was not usable.
+
 ## Try it
 
 You'll need Python 3.11 or later. There aren't any extra packages to install. If you're on Windows, you can use `py -3.11` wherever the examples say `python`.
