@@ -16,6 +16,12 @@ Someone who mistypes a password several times and then gets it right can produce
 
 In the synthetic fixture, lines 2–6 contain the five failed attempts behind the first alert. Line 7 records a successful login in the same group and time window. Nothing in those lines identifies who used the account. Run `python evidence_digest.py examples/auth.log` to show the rule, count and line references without copying account names, hostnames, addresses or timestamps. Someone with the source log can still identify a sequence from its counts and line references. Check the digest before sharing it. A nonzero rejected count means the parser could not use some authentication evidence.
 
+## Share only the counts
+
+Run `python share_counts.py examples/auth.log` when a colleague needs totals without an event timeline. The [eight-field sample](examples/counts-only.json) contains no names, aliases, addresses, times, paths or evidence lines. It distinguishes no matches in the parsed records from no usable input. If the input was partly rejected, the report says so.
+
+Use `--output counts.json` to create a new file. A rare count can still identify a known incident. See the [field guide and exit codes](docs/counts-handoff.md) before sharing a report.
+
 ## Try it
 
 Use Python 3.11 or later; there are no extra packages to install. On Windows, substitute `py -3.11` for `python` in the examples.

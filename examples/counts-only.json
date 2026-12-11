@@ -1,0 +1,10 @@
+{
+  "schema": "ssh-triage-counts-v1",
+  "coverage": "usable",
+  "matches": "present",
+  "parsed_events": 9,
+  "ignored_lines": 1,
+  "rejected_auth_lines": 0,
+  "repeated_failure_alerts": 1,
+  "success_after_failure_alerts": 1
+}
