@@ -1,12 +1,12 @@
-# SSH Log Triage
+# SSH log triage
 
-SSH Log Triage reads a local login log. It flags repeated failures and a successful login that follows a run of failures. Each alert includes the original line numbers so you can check the sequence against the file.
+This command-line tool groups repeated login failures in a local SSH log and flags successful logins that follow them. Each alert links the sequence to the original line numbers.
 
-Someone who mistypes a password several times and then gets it right can produce the same sequence. The report can tell you where to look; you still need to check whether the successful login was expected.
+A user who mistypes a password can produce the same sequence. Check whether the successful login was expected before treating it as an incident.
 
-## Branches & Major Variants
+## Large files and redacted reports
 
-| Variant | Result on synthetic evidence |
+| Variant | Result on synthetic logs |
 |---|---|
 | [External ordering](https://github.com/Matt-xyl/ssh-log-triage/tree/variant/external-stream) | A 1,000,000-line input produced a 48.02 MB JSON report with a measured 23.84 MB peak process working set and a 51.25 MB SQLite spool. |
 | [Redacted timeline](https://github.com/Matt-xyl/ssh-log-triage/tree/variant/redacted-timeline) | The two fixture alerts keep evidence lines 2–6 and 2–7 while hiding raw identities and absolute times in an offline HTML or text report. |
